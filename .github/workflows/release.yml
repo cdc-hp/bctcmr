@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Build release bundle
+        run: |
+          set -euo pipefail
+          STAGE="tcmr-release-${{ steps.version.outputs.version }}"
+          mkdir -p "dist/$STAGE"
+
+          # main_server: mã nguồn từ git checkout đã sạch (.venv/__pycache__/storage
+          # không được commit) — vẫn dọn phòng hờ trong trường hợp workspace bị tái sử dụng.
+          cp -r main_server "dist/$STAGE/main_server"
+          rm -rf "dist/$STAGE/main_server/.venv" "dist/$STAGE/main_server/.pytest_cache"
+          find "dist/$STAGE/main_server" -name "__pycache__" -type d -prune -exec rm -rf {} +
+          find "dist/$STAGE/main_server" -name "*.pyc" -delete
+          rm -rf "dist/$STAGE/main_server/storage"
+          mkdir -p "dist/$STAGE/main_server/storage"
+          touch "dist/$STAGE/main_server/storage/.gitkeep"
+
+          cp -r backup_server_gas "dist/$STAGE/backup_server_gas"
+          cp -r submission_frontend "dist/$STAGE/submission_frontend"
+          cp -r docs "dist/$STAGE/docs"
+          cp docker-compose.yml "dist/$STAGE/docker-compose.yml"
+          cp README.md "dist/$STAGE/README.md"
+
+          cd dist
+          tar -czf "${STAGE}.tar.gz" "$STAGE"
+          sha256sum "${STAGE}.tar.gz" > "${STAGE}.tar.gz.sha256"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "TCMR ${{ steps.version.outputs.version }}"
+          generate_release_notes: true
+          body: |
+            Gói triển khai đầy đủ hệ thống Tiếp nhận Báo cáo Tiêm chủng Mở rộng (TCMR).
+
+            ## Cài đặt nhanh (main_server + PostgreSQL qua Docker Compose)
+
+            1. Tải `tcmr-release-${{ steps.version.outputs.version }}.tar.gz`, giải nén.
+            2. `cp main_server/.env.example main_server/.env` rồi chỉnh các giá trị bí mật thật.
+            3. `docker compose up --build -d` — tự áp dụng migration và khởi động API tại `:8000`.
+            4. (Tuỳ chọn, dữ liệu mẫu) `docker compose exec main_server python -m app.seed`.
+            5. Đăng nhập quản trị tại `http://<host>:8000/admin`.
+
+            `submission_frontend/` là trang tĩnh, host ở bất kỳ dịch vụ hosting tĩnh nào.
+            `backup_server_gas/` cần deploy thủ công lên Google Apps Script — xem README trong thư mục đó.
+
+            Chi tiết đầy đủ: xem `README.md` và `docs/` trong gói.
+          files: |
+            dist/tcmr-release-${{ steps.version.outputs.version }}.tar.gz
+            dist/tcmr-release-${{ steps.version.outputs.version }}.tar.gz.sha256

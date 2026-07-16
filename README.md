@@ -19,7 +19,41 @@ nhận/versioning, bảo mật, kế hoạch MVP) nằm ở đó, đánh số 01
 
 Chi tiết kiến trúc: `docs/01-architecture.md`.
 
-## Chạy thử toàn bộ hệ thống (local, không cần Google thật)
+## Cài đặt từ bản phát hành (Release) — cách nhanh nhất để triển khai
+
+Mỗi khi có tag dạng `vX.Y.Z` được đẩy lên, GitHub Actions
+(`.github/workflows/release.yml`) tự động đóng gói và tạo 1 bản phát hành ở
+tab **Releases** của repo, gồm file `tcmr-release-vX.Y.Z.tar.gz` chứa **toàn
+bộ** những gì cần để triển khai: mã nguồn `main_server` (kèm `Dockerfile`),
+`docker-compose.yml`, `backup_server_gas/`, `submission_frontend/`, `docs/`
+và `README.md` — không cần clone repo hay cài công cụ dựng gói nào khác.
+
+```bash
+# 1. Tải và giải nén bản phát hành mới nhất từ tab Releases
+tar -xzf tcmr-release-vX.Y.Z.tar.gz
+cd tcmr-release-vX.Y.Z
+
+# 2. Cấu hình bí mật thật (bắt buộc trước khi dùng thật)
+cp main_server/.env.example main_server/.env
+# sửa JWT_SECRET_KEY, RELAY_TOKEN, DATABASE_URL... trong file .env vừa tạo
+
+# 3. Dựng và chạy main_server + PostgreSQL — tự áp dụng migration khi khởi động
+docker compose up --build -d
+
+# 4. (Tuỳ chọn) tạo dữ liệu mẫu + tài khoản admin để dùng thử ngay
+docker compose exec main_server python -m app.seed
+```
+
+Sau đó:
+- API sẵn sàng tại `http://<host>:8000/api/v1/...`
+- Giao diện quản trị tại `http://<host>:8000/admin`
+- Host `submission_frontend/` (tĩnh) ở dịch vụ hosting bất kỳ, trỏ
+  `config.js` → `MAIN_API_BASE_URL` về địa chỉ main_server thật.
+- Deploy `backup_server_gas/` lên Google theo `backup_server_gas/README.md`
+  trong gói, rồi cập nhật `RELAY_BASE_URL`/`RELAY_TOKEN` ở cả `.env` và
+  `submission_frontend/config.js`.
+
+## Chạy từ mã nguồn (dev, không qua Release)
 
 ### 1. Máy chủ chính (`main_server`)
 
