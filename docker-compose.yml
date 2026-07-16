@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tcmr
+      POSTGRES_PASSWORD: tcmr
+      POSTGRES_DB: tcmr
+    volumes:
+      - tcmr_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tcmr -d tcmr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  main_server:
+    build: ./main_server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://tcmr:tcmr@postgres:5432/tcmr
+      JWT_SECRET_KEY: change-me-in-production
+      RELAY_BASE_URL: ""
+      RELAY_TOKEN: change-me-relay-token
+      RELAY_SYNC_ENABLED: "false"
+      CAPTCHA_ENABLED: "false"
+      AV_SCAN_ENABLED: "false"
+    volumes:
+      - tcmr_storage:/app/storage
+    ports:
+      - "8000:8000"
+
+volumes:
+  tcmr_postgres_data:
+  tcmr_storage:

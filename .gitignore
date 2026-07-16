@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+.pytest_cache/
+main_server/storage/*
+!main_server/storage/.gitkeep
+.DS_Store
+node_modules/

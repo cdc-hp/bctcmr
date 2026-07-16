@@ -1,0 +1,89 @@
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --danger: #f87171;
+  --success: #4ade80;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+header.topbar a { color: var(--text); text-decoration: none; margin-right: 16px; }
+header.topbar a:hover { color: var(--accent); }
+
+main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+h1, h2 { margin-top: 0; }
+
+label { display: block; margin: 10px 0 4px; color: var(--muted); font-size: 14px; }
+
+input, select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #0b1220;
+  color: var(--text);
+}
+
+button {
+  background: var(--accent);
+  color: #0b1220;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+button:hover { filter: brightness(1.1); }
+button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+th { color: var(--muted); font-weight: 600; }
+
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.filters > div { flex: 1; min-width: 160px; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #334155;
+}
+.badge.VALID, .badge.APPROVED { background: #14532d; color: var(--success); }
+.badge.INVALID, .badge.RESUBMISSION_REQUIRED { background: #7f1d1d; color: var(--danger); }
+.badge.RECEIVED, .badge.PENDING_REVIEW { background: #1e3a8a; color: #93c5fd; }
+
+.error { color: var(--danger); margin-top: 10px; }
+.hint { color: var(--muted); font-size: 13px; }

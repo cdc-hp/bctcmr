@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nộp báo cáo Tiêm chủng mở rộng</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <h1>Nộp báo cáo Tiêm chủng mở rộng</h1>
+      <p>Chọn đơn vị, kỳ báo cáo, biểu mẫu và tải file Excel lên. Không cần đăng nhập.</p>
+    </header>
+
+    <div id="server-banner" class="banner warn hidden"></div>
+
+    <form id="submit-form" class="card">
+      <label>Đơn vị báo cáo</label>
+      <select id="organization_id" required>
+        <option value="">-- Đang tải danh mục... --</option>
+      </select>
+
+      <label>Loại biểu mẫu</label>
+      <select id="template_id" required>
+        <option value="">-- Đang tải danh mục... --</option>
+      </select>
+
+      <label>Kỳ báo cáo</label>
+      <select id="reporting_period_id" required>
+        <option value="">-- Đang tải danh mục... --</option>
+      </select>
+
+      <label>Họ tên người nộp</label>
+      <input type="text" id="submitter_name" required autocomplete="name" />
+
+      <label>Số điện thoại</label>
+      <input type="tel" id="submitter_phone" required autocomplete="tel" />
+
+      <label>Email <span class="optional">(nếu có)</span></label>
+      <input type="email" id="submitter_email" autocomplete="email" />
+
+      <label>Ghi chú <span class="optional">(nếu có)</span></label>
+      <textarea id="note" rows="2"></textarea>
+
+      <label>File báo cáo (.xlsx, .xlsm)</label>
+      <div class="file-picker" id="file-picker">
+        <span id="file-picker-text">Nhấn để chọn file từ máy</span>
+        <input type="file" id="file" accept=".xlsx,.xlsm" required />
+      </div>
+      <div class="file-info" id="file-info"></div>
+
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <p class="error-text hidden" id="form-error"></p>
+
+      <button type="submit" id="submit-button">Nộp báo cáo</button>
+      <p class="hint">Sau khi nộp thành công bạn sẽ nhận được mã tiếp nhận — vui lòng lưu lại mã này.</p>
+    </form>
+
+    <div id="result-card" class="card result-card hidden">
+      <p>Báo cáo đã được tiếp nhận. Vui lòng lưu mã tiếp nhận:</p>
+      <div class="receipt-code" id="receipt-code"></div>
+      <button type="button" id="submit-another">Nộp báo cáo khác</button>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

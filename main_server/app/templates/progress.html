@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Tiến độ nộp báo cáo — TCMR</title>
+  <link rel="stylesheet" href="/static/admin/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <a href="/admin/dashboard">Danh sách báo cáo</a>
+      <a href="/admin/progress">Tiến độ nộp</a>
+    </div>
+    <button class="secondary" onclick="logout(apiPrefix)">Đăng xuất</button>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Theo dõi tiến độ nộp báo cáo</h1>
+      <div class="filters">
+        <div>
+          <label>Biểu mẫu (id)</label>
+          <input id="f-template" placeholder="template_id" />
+        </div>
+        <div>
+          <label>Kỳ báo cáo (id)</label>
+          <input id="f-period" placeholder="reporting_period_id" />
+        </div>
+      </div>
+      <button onclick="loadProgress()">Xem tiến độ</button>
+      <p class="error" id="error" style="display:none"></p>
+      <div id="summary"></div>
+    </div>
+    <div class="card">
+      <h2>Đơn vị chưa nộp</h2>
+      <table>
+        <thead><tr><th>Mã đơn vị</th><th>Tên đơn vị</th></tr></thead>
+        <tbody id="missing-rows"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="/static/admin/admin.js"></script>
+  <script>
+    const apiPrefix = "{{ api_prefix }}";
+    requireAuth();
+
+    async function loadProgress() {
+      const errorEl = document.getElementById("error");
+      errorEl.style.display = "none";
+      const templateId = document.getElementById("f-template").value.trim();
+      const periodId = document.getElementById("f-period").value.trim();
+      if (!templateId || !periodId) {
+        errorEl.textContent = "Vui lòng nhập đủ template_id và reporting_period_id";
+        errorEl.style.display = "block";
+        return;
+      }
+      const params = new URLSearchParams({ template_id: templateId, reporting_period_id: periodId });
+      try {
+        const progress = await apiFetch(apiPrefix, "/admin/reporting-progress?" + params.toString());
+        document.getElementById("summary").innerHTML = `
+          <p>Tổng số đơn vị: <strong>${progress.total_organizations}</strong></p>
+          <p>Đã nộp: <strong>${progress.submitted_count}</strong></p>
+          <p>Chưa nộp: <strong>${progress.missing_count}</strong></p>
+        `;
+        const missing = await apiFetch(apiPrefix, "/admin/missing-organizations?" + params.toString());
+        const rows = document.getElementById("missing-rows");
+        rows.innerHTML = "";
+        for (const org of missing) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${org.code}</td><td>${org.name}</td>`;
+          rows.appendChild(tr);
+        }
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = "block";
+      }
+    }
+  </script>
+</body>
+</html>

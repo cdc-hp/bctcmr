@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Danh sách báo cáo — TCMR</title>
+  <link rel="stylesheet" href="/static/admin/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <a href="/admin/dashboard">Danh sách báo cáo</a>
+      <a href="/admin/progress">Tiến độ nộp</a>
+    </div>
+    <button class="secondary" onclick="logout(apiPrefix)">Đăng xuất</button>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Danh sách báo cáo đã nộp</h1>
+      <div class="filters">
+        <div>
+          <label>Đơn vị (id)</label>
+          <input id="f-org" placeholder="organization_id" />
+        </div>
+        <div>
+          <label>Biểu mẫu (id)</label>
+          <input id="f-template" placeholder="template_id" />
+        </div>
+        <div>
+          <label>Kỳ báo cáo (id)</label>
+          <input id="f-period" placeholder="reporting_period_id" />
+        </div>
+        <div>
+          <label>Trạng thái</label>
+          <select id="f-status">
+            <option value="">-- Tất cả --</option>
+            <option>RECEIVED</option>
+            <option>PENDING_REVIEW</option>
+            <option>VALID</option>
+            <option>INVALID</option>
+            <option>RESUBMISSION_REQUIRED</option>
+            <option>REPLACED</option>
+            <option>APPROVED</option>
+            <option>ARCHIVED</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="loadSubmissions()">Lọc</button>
+      <p class="error" id="error" style="display:none"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Mã tiếp nhận</th><th>Trạng thái</th><th>Nguồn</th><th>Version</th>
+            <th>Người nộp</th><th>Thời gian</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="/static/admin/admin.js"></script>
+  <script>
+    const apiPrefix = "{{ api_prefix }}";
+    requireAuth();
+
+    async function loadSubmissions() {
+      const errorEl = document.getElementById("error");
+      errorEl.style.display = "none";
+      const params = new URLSearchParams();
+      const org = document.getElementById("f-org").value.trim();
+      const tpl = document.getElementById("f-template").value.trim();
+      const period = document.getElementById("f-period").value.trim();
+      const st = document.getElementById("f-status").value;
+      if (org) params.set("organization_id", org);
+      if (tpl) params.set("template_id", tpl);
+      if (period) params.set("reporting_period_id", period);
+      if (st) params.set("status", st);
+
+      try {
+        const items = await apiFetch(apiPrefix, "/admin/submissions?" + params.toString());
+        const rows = document.getElementById("rows");
+        rows.innerHTML = "";
+        for (const item of items) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item.receipt_code}</td>
+            <td><span class="badge ${item.business_status}">${item.business_status}</span></td>
+            <td>${item.source}</td>
+            <td>${item.current_version_no}</td>
+            <td>${item.submitter_name}</td>
+            <td>${new Date(item.last_submitted_at).toLocaleString("vi-VN")}</td>
+            <td><a href="/admin/submissions/${item.id}">Xem</a></td>
+          `;
+          rows.appendChild(tr);
+        }
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = "block";
+      }
+    }
+
+    loadSubmissions();
+  </script>
+</body>
+</html>

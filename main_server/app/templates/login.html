@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Đăng nhập quản trị — TCMR</title>
+  <link rel="stylesheet" href="/static/admin/admin.css" />
+</head>
+<body>
+  <main style="max-width: 380px; margin-top: 80px;">
+    <div class="card">
+      <h1>Quản trị báo cáo TCMR</h1>
+      <p class="hint">Chỉ dùng cho quản trị viên trên máy chủ chính.</p>
+      <form id="login-form">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="username" required />
+        <label>Mật khẩu</label>
+        <input type="password" id="password" required />
+        <button type="submit">Đăng nhập</button>
+        <p class="error" id="error" style="display:none"></p>
+      </form>
+    </div>
+  </main>
+  <script src="/static/admin/admin.js"></script>
+  <script>
+    const apiPrefix = "{{ api_prefix }}";
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById("error");
+      errorEl.style.display = "none";
+      try {
+        await login(apiPrefix, document.getElementById("username").value, document.getElementById("password").value);
+        window.location.href = "/admin/dashboard";
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

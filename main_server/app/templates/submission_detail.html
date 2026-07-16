@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Chi tiết báo cáo — TCMR</title>
+  <link rel="stylesheet" href="/static/admin/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <a href="/admin/dashboard">Danh sách báo cáo</a>
+      <a href="/admin/progress">Tiến độ nộp</a>
+    </div>
+    <button class="secondary" onclick="logout(apiPrefix)">Đăng xuất</button>
+  </header>
+  <main>
+    <div class="card" id="summary">Đang tải...</div>
+
+    <div class="card">
+      <h2>Các phiên bản đã nộp</h2>
+      <table>
+        <thead><tr><th>Version</th><th>Hiệu lực</th><th>Nguồn</th><th>Thời gian</th><th>File</th><th></th></tr></thead>
+        <tbody id="version-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Kiểm tra báo cáo</h2>
+      <label>Kết quả</label>
+      <select id="review-result">
+        <option value="VALID">Hợp lệ (VALID)</option>
+        <option value="INVALID">Không hợp lệ (INVALID)</option>
+        <option value="RESUBMISSION_REQUIRED">Yêu cầu nộp lại</option>
+        <option value="APPROVED">Xác nhận sử dụng (APPROVED)</option>
+      </select>
+      <label>Ghi chú</label>
+      <input id="review-comment" placeholder="Ghi chú kiểm tra (tuỳ chọn)" />
+      <button onclick="submitReview()">Lưu kết quả kiểm tra</button>
+      <p class="error" id="error" style="display:none"></p>
+    </div>
+  </main>
+  <script src="/static/admin/admin.js"></script>
+  <script>
+    const apiPrefix = "{{ api_prefix }}";
+    const submissionId = "{{ submission_id }}";
+    requireAuth();
+
+    function renderSummary(d) {
+      document.getElementById("summary").innerHTML = `
+        <h1>${d.receipt_code}</h1>
+        <p><span class="badge ${d.business_status}">${d.business_status}</span> — nguồn tiếp nhận: ${d.source}</p>
+        <p>Người nộp: ${d.submitter_name} (${d.submitter_phone})</p>
+        <p>Nộp lần đầu: ${new Date(d.first_submitted_at).toLocaleString("vi-VN")}</p>
+        <p>Phiên bản hiệu lực hiện tại: <strong>${d.effective_version_no}</strong> / ${d.current_version_no}</p>
+      `;
+    }
+
+    function renderVersions(d) {
+      const rows = document.getElementById("version-rows");
+      rows.innerHTML = "";
+      for (const v of d.versions) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${v.version_no}</td>
+          <td>${v.is_effective ? "✅ Đang hiệu lực" : ""}</td>
+          <td>${v.source}</td>
+          <td>${new Date(v.submitted_at).toLocaleString("vi-VN")}</td>
+          <td>${v.original_filename || ""}</td>
+          <td>
+            <a href="#" onclick="download(${v.version_no}); return false;">Tải xuống</a>
+            ${v.is_effective ? "" : ` | <a href="#" onclick="setEffective(${v.version_no}); return false;">Chọn làm hiệu lực</a>`}
+          </td>
+        `;
+        rows.appendChild(tr);
+      }
+    }
+
+    async function load() {
+      const d = await apiFetch(apiPrefix, `/admin/submissions/${submissionId}`);
+      renderSummary(d);
+      renderVersions(d);
+    }
+
+    async function download(versionNo) {
+      const token = getToken();
+      const resp = await fetch(`${apiPrefix}/admin/submissions/${submissionId}/download?version_no=${versionNo}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!resp.ok) { alert("Không tải được file"); return; }
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `version-${versionNo}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function setEffective(versionNo) {
+      await apiFetch(apiPrefix, `/admin/submissions/${submissionId}/set-effective`, {
+        method: "POST",
+        body: JSON.stringify({ version_no: versionNo }),
+      });
+      load();
+    }
+
+    async function submitReview() {
+      const errorEl = document.getElementById("error");
+      errorEl.style.display = "none";
+      try {
+        await apiFetch(apiPrefix, `/admin/submissions/${submissionId}/review`, {
+          method: "POST",
+          body: JSON.stringify({
+            result: document.getElementById("review-result").value,
+            comment: document.getElementById("review-comment").value || null,
+          }),
+        });
+        load();
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.style.display = "block";
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
