@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075985">
+  <title>Quản trị báo cáo TCMR | CDC Hải Phòng</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✚</span><div><strong>CDC Hải Phòng</strong><span>Quản trị báo cáo TCMR</span></div></div>
+    <a class="admin-link" href="../">Trang nộp báo cáo</a>
+  </header>
+
+  <main class="admin-shell">
+    <div id="message" class="notice hidden" role="status"></div>
+
+    <section id="login-view" class="panel login-panel">
+      <p class="eyebrow">Khu vực nội bộ</p>
+      <h1>Đăng nhập quản trị</h1>
+      <p>Phiên đăng nhập chỉ được lưu trong thẻ trình duyệt hiện tại.</p>
+      <form id="login-form">
+        <label>Tên đăng nhập<input id="username" autocomplete="username" maxlength="80" required></label>
+        <label>Mật khẩu<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">Đăng nhập</button>
+      </form>
+    </section>
+
+    <section id="dashboard-view" class="hidden">
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">Theo dõi nộp báo cáo</p><h1>Bảng điều hành</h1><p id="session-label"></p></div>
+        <button id="logout" class="button secondary" type="button">Đăng xuất</button>
+      </div>
+
+      <section class="filter-bar panel">
+        <label>Kỳ báo cáo<select id="filter-period"><option value="">Tất cả</option></select></label>
+        <label>Biểu mẫu<select id="filter-template"><option value="">Tất cả</option></select></label>
+        <label>Đơn vị<select id="filter-organization"><option value="">Tất cả</option></select></label>
+        <label>Trạng thái<select id="filter-status"><option value="">Tất cả</option><option>RECEIVED</option><option>UNDER_REVIEW</option><option>ACCEPTED</option><option>REJECTED</option></select></label>
+        <button id="refresh" class="button primary" type="button">Làm mới</button>
+      </section>
+
+      <section id="stats" class="stats-grid" aria-live="polite"></section>
+
+      <section class="panel data-panel">
+        <div class="panel-heading"><div><h2>Danh sách hồ sơ</h2><p id="submission-count"></p></div><button id="export-csv" class="button secondary" type="button">Xuất CSV</button></div>
+        <div class="table-wrap admin-table"><table><thead><tr><th>Mã tiếp nhận</th><th>Đơn vị</th><th>Kỳ</th><th>Biểu mẫu</th><th>Người nộp</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead><tbody id="submission-rows"></tbody></table></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="detail-dialog">
+    <form method="dialog" class="dialog-heading"><div><p class="eyebrow">Chi tiết hồ sơ</p><h2 id="detail-title"></h2></div><button class="dialog-close" aria-label="Đóng">×</button></form>
+    <div id="detail-content"></div>
+    <form id="status-form" class="status-form">
+      <label>Trạng thái<select id="detail-status"><option>RECEIVED</option><option>UNDER_REVIEW</option><option>ACCEPTED</option><option>REJECTED</option></select></label>
+      <label>Ghi chú xử lý<input id="status-note" maxlength="500"></label>
+      <button class="button primary" type="submit">Cập nhật</button>
+    </form>
+  </dialog>
+
+  <script src="../config.js"></script>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>
