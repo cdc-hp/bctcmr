@@ -1,73 +1,96 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nộp báo cáo Tiêm chủng mở rộng</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075985">
+  <title>Nộp báo cáo Tiêm chủng mở rộng | CDC Hải Phòng</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main>
-    <header class="hero">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✚</span>
+      <div><strong>CDC Hải Phòng</strong><span>Hệ thống báo cáo TCMR</span></div>
+    </div>
+    <a class="admin-link" href="./admin/">Quản trị</a>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <p class="eyebrow">Báo cáo trực tuyến</p>
       <h1>Nộp báo cáo Tiêm chủng mở rộng</h1>
-      <p>Chọn đơn vị, kỳ báo cáo, biểu mẫu và tải file Excel lên. Không cần đăng nhập.</p>
-    </header>
+      <p>File Excel được kiểm tra ngay trên thiết bị. Hệ thống chỉ gửi số liệu đã chuẩn hóa sau khi không còn lỗi.</p>
+    </section>
 
-    <div id="server-banner" class="banner warn hidden"></div>
+    <div id="system-message" class="notice hidden" role="status"></div>
 
-    <form id="submit-form" class="card">
-      <label>Đơn vị báo cáo</label>
-      <select id="organization_id" required>
-        <option value="">-- Đang tải danh mục... --</option>
-      </select>
+    <form id="submit-form" class="panel" novalidate>
+      <section class="form-section">
+        <div class="section-heading"><span>1</span><div><h2>Thông tin báo cáo</h2><p>Chọn đúng đơn vị, biểu mẫu và kỳ cần nộp.</p></div></div>
+        <div class="field-grid three">
+          <label>Đơn vị báo cáo <b>*</b><select id="organization_id" required><option value="">Đang tải danh mục…</option></select></label>
+          <label>Biểu mẫu <b>*</b><select id="template_id" required><option value="">Đang tải danh mục…</option></select></label>
+          <label>Kỳ báo cáo <b>*</b><select id="reporting_period_id" required><option value="">Đang tải danh mục…</option></select></label>
+        </div>
+      </section>
 
-      <label>Loại biểu mẫu</label>
-      <select id="template_id" required>
-        <option value="">-- Đang tải danh mục... --</option>
-      </select>
+      <section class="form-section">
+        <div class="section-heading"><span>2</span><div><h2>Người nộp báo cáo</h2><p>Thông tin dùng để liên hệ khi cần bổ sung số liệu.</p></div></div>
+        <div class="field-grid two">
+          <label>Họ và tên <b>*</b><input id="submitter_name" maxlength="120" autocomplete="name" required></label>
+          <label>Số điện thoại <b>*</b><input id="submitter_phone" maxlength="20" autocomplete="tel" inputmode="tel" required></label>
+          <label>Email <span>(không bắt buộc)</span><input id="submitter_email" maxlength="160" autocomplete="email" type="email"></label>
+          <label>Ghi chú <span>(không bắt buộc)</span><input id="note" maxlength="500"></label>
+        </div>
+      </section>
 
-      <label>Kỳ báo cáo</label>
-      <select id="reporting_period_id" required>
-        <option value="">-- Đang tải danh mục... --</option>
-      </select>
+      <section class="form-section">
+        <div class="section-heading"><span>3</span><div><h2>File Excel báo cáo</h2><p>Chấp nhận .xlsx và .xlsm. File chưa hợp lệ sẽ không được gửi đi.</p></div></div>
+        <label class="drop-zone" for="file">
+          <input type="file" id="file" accept=".xlsx,.xlsm" required>
+          <span class="drop-icon">⇧</span>
+          <strong id="file-picker-text">Chọn file Excel từ thiết bị</strong>
+          <small id="file-info">Dung lượng tối đa 10 MB</small>
+        </label>
+      </section>
 
-      <label>Họ tên người nộp</label>
-      <input type="text" id="submitter_name" required autocomplete="name" />
+      <section id="progress-panel" class="progress-panel hidden" aria-live="polite">
+        <h2>Tiến trình xử lý</h2>
+        <ol id="progress-steps">
+          <li data-step="read">Đang đọc file</li>
+          <li data-step="identify">Đang nhận diện biểu mẫu</li>
+          <li data-step="structure">Đang kiểm tra cấu trúc</li>
+          <li data-step="data">Đang kiểm tra dữ liệu</li>
+          <li data-step="normalize">Đang chuẩn hóa số liệu</li>
+          <li data-step="send">Đang gửi báo cáo</li>
+          <li data-step="done">Đã tiếp nhận</li>
+        </ol>
+      </section>
 
-      <label>Số điện thoại</label>
-      <input type="tel" id="submitter_phone" required autocomplete="tel" />
+      <section id="error-panel" class="error-panel hidden" aria-live="assertive">
+        <div class="error-heading"><div><h2>File chưa hợp lệ</h2><p id="error-summary"></p></div><span id="error-count">0</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Loại lỗi</th><th>Sheet/ô</th><th>Giá trị</th><th>Quy tắc và cách sửa</th></tr></thead><tbody id="error-rows"></tbody></table></div>
+        <div class="button-row"><button type="button" class="button secondary" id="copy-errors">Sao chép lỗi</button><button type="button" class="button secondary" id="download-errors">Tải CSV lỗi</button></div>
+      </section>
 
-      <label>Email <span class="optional">(nếu có)</span></label>
-      <input type="email" id="submitter_email" autocomplete="email" />
-
-      <label>Ghi chú <span class="optional">(nếu có)</span></label>
-      <textarea id="note" rows="2"></textarea>
-
-      <label>File báo cáo (.xlsx, .xlsm)</label>
-      <div class="file-picker" id="file-picker">
-        <span id="file-picker-text">Nhấn để chọn file từ máy</span>
-        <input type="file" id="file" accept=".xlsx,.xlsm" required />
-      </div>
-      <div class="file-info" id="file-info"></div>
-
-      <div class="progress-wrap" id="progress-wrap">
-        <div class="progress-bar" id="progress-bar"></div>
-      </div>
-
-      <p class="error-text hidden" id="form-error"></p>
-
-      <button type="submit" id="submit-button">Nộp báo cáo</button>
-      <p class="hint">Sau khi nộp thành công bạn sẽ nhận được mã tiếp nhận — vui lòng lưu lại mã này.</p>
+      <p id="form-error" class="form-error hidden" role="alert"></p>
+      <button class="button primary submit-button" id="submit-button" type="submit">Kiểm tra và nộp báo cáo</button>
+      <p class="privacy-note">Dữ liệu Excel được xử lý cục bộ trong trình duyệt. Hệ thống không gửi toàn bộ workbook để kiểm tra.</p>
     </form>
 
-    <div id="result-card" class="card result-card hidden">
-      <p>Báo cáo đã được tiếp nhận. Vui lòng lưu mã tiếp nhận:</p>
-      <div class="receipt-code" id="receipt-code"></div>
-      <button type="button" id="submit-another">Nộp báo cáo khác</button>
-    </div>
+    <section id="result-card" class="panel result-card hidden" aria-live="polite">
+      <div class="success-mark">✓</div><p class="eyebrow">Đã tiếp nhận</p><h2>Báo cáo đã được ghi nhận</h2>
+      <p>Hãy lưu mã tiếp nhận để tra cứu và đối chiếu khi cần.</p>
+      <div class="receipt-line"><code id="receipt-code"></code><button type="button" id="copy-receipt" aria-label="Sao chép mã tiếp nhận">Sao chép</button></div>
+      <p id="original-upload-note" class="muted"></p>
+      <button type="button" class="button primary" id="submit-another">Nộp báo cáo khác</button>
+    </section>
   </main>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <footer>Trung tâm Kiểm soát bệnh tật thành phố Hải Phòng</footer>
+  <script src="./config.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

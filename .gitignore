@@ -9,3 +9,5 @@ main_server/storage/*
 !main_server/storage/.gitkeep
 .DS_Store
 node_modules/
+*.log
+tests/tmp/

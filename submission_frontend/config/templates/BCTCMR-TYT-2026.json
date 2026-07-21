@@ -1,0 +1,92 @@
+{
+  "templateId": "BCTCMR-TYT-2026",
+  "templateCode": "BCTCMR-TYT-2026",
+  "templateName": "Bộ báo cáo TCMR dành cho TYT xã/phường năm 2026",
+  "version": "2026.1",
+  "reportingLevel": "COMMUNE_HEALTH_STATION",
+  "sourceWorkbookNote": "Cấu hình được xây dựng từ file tổng hợp tuyến TTYT khu vực BC TCMR 5-2026.xlsx. Chỉ các vùng có thể tách an toàn theo dòng TYT xã/phường mới được gửi.",
+  "requiredSheets": [
+    "VXVT-01",
+    "VX- Thông tư 34",
+    "BC trẻ < 1 tuổi",
+    "BC trẻ > 1 tuổi",
+    "BC Uốn ván",
+    "BC BTN trong TCMR",
+    "BC chết sơ sinh",
+    "BC PU thông thường",
+    "Danh sách trường hợp sởi, rubel"
+  ],
+  "versionCell": null,
+  "organizationCell": null,
+  "organizationMatchers": [
+    { "sheet": "BC trẻ < 1 tuổi", "range": "B10:B14" },
+    { "sheet": "BC trẻ > 1 tuổi", "range": "B11:B15" },
+    { "sheet": "BC Uốn ván", "range": "B10:B14" },
+    { "sheet": "Danh sách trường hợp sởi, rubel", "range": "D9:D200" }
+  ],
+  "reportingPeriodCell": { "sheet": "BC trẻ < 1 tuổi", "cell": "G2", "matchBy": "name" },
+  "dataRanges": [
+    { "sheet": "VXVT-01", "range": "A1:AM55" },
+    { "sheet": "VX- Thông tư 34", "range": "A1:M40" },
+    { "sheet": "BC trẻ < 1 tuổi", "range": "A1:Y37" },
+    { "sheet": "BC trẻ > 1 tuổi", "range": "A1:P43" },
+    { "sheet": "BC Uốn ván", "range": "A1:R37" },
+    { "sheet": "BC BTN trong TCMR", "range": "A1:V30" },
+    { "sheet": "BC chết sơ sinh", "range": "A1:L18" },
+    { "sheet": "BC PU thông thường", "range": "A1:K17" },
+    { "sheet": "Danh sách trường hợp sởi, rubel", "range": "A1:S17" }
+  ],
+  "requiredCells": [
+    { "sheet": "VXVT-01", "cell": "C1", "rule": "Phải có tiêu đề mẫu VXVT-01.", "guidance": "Sử dụng đúng file mẫu báo cáo TCMR." },
+    { "sheet": "BC trẻ < 1 tuổi", "cell": "E1", "rule": "Phải có tiêu đề báo cáo trẻ dưới 1 tuổi.", "guidance": "Không xóa hoặc thay đổi phần tiêu đề biểu mẫu." },
+    { "sheet": "BC trẻ > 1 tuổi", "cell": "D1", "rule": "Phải có tiêu đề báo cáo trẻ trên 1 tuổi.", "guidance": "Không xóa hoặc thay đổi phần tiêu đề biểu mẫu." },
+    { "sheet": "BC Uốn ván", "cell": "D1", "rule": "Phải có tiêu đề báo cáo uốn ván.", "guidance": "Không xóa hoặc thay đổi phần tiêu đề biểu mẫu." }
+  ],
+  "numericCells": [],
+  "nonNegativeCells": [],
+  "integerCells": [],
+  "numericRanges": [
+    { "sheet": "BC trẻ < 1 tuổi", "range": "C10:W16", "integer": true, "nonNegative": true },
+    { "sheet": "BC trẻ > 1 tuổi", "range": "C11:N17", "integer": true, "nonNegative": true },
+    { "sheet": "BC Uốn ván", "range": "C10:P16", "integer": true, "nonNegative": true }
+  ],
+  "allowedValues": [],
+  "formulaChecks": [
+    { "operation": "SUM_COLUMNS", "sheet": "BC trẻ < 1 tuổi", "targetRange": "C15:W15", "sourceRange": "C10:W14", "tolerance": 0, "rule": "Cộng tháng phải bằng tổng của các TYT xã/phường.", "guidance": "Kiểm tra lại số liệu từng trạm trong cùng cột." },
+    { "operation": "SUM_COLUMNS", "sheet": "BC trẻ > 1 tuổi", "targetRange": "C16:N16", "sourceRange": "C11:N15", "tolerance": 0, "rule": "Cộng tháng phải bằng tổng của các TYT xã/phường.", "guidance": "Kiểm tra lại số liệu từng trạm trong cùng cột." },
+    { "operation": "SUM_COLUMNS", "sheet": "BC Uốn ván", "targetRange": "C15:P15", "sourceRange": "C10:P14", "tolerance": 0, "rule": "Cộng tháng phải bằng tổng của các TYT xã/phường.", "guidance": "Kiểm tra lại số liệu từng trạm trong cùng cột." },
+    { "operation": "SUM_COLUMNS", "sheet": "BC trẻ < 1 tuổi", "targetRange": "D37:W37", "sourceRange": "D25:W36", "skipBlankTarget": true, "tolerance": 0, "rule": "Tổng lũy kế phải bằng tổng các tháng.", "guidance": "Kiểm tra bảng cộng theo tháng ở cuối sheet." },
+    { "operation": "SUM_COLUMNS", "sheet": "BC trẻ > 1 tuổi", "targetRange": "D43:N43", "sourceRange": "D31:N42", "skipBlankTarget": true, "tolerance": 0, "rule": "Tổng lũy kế phải bằng tổng các tháng.", "guidance": "Kiểm tra bảng cộng theo tháng ở cuối sheet." },
+    { "operation": "SUM_COLUMNS", "sheet": "BC Uốn ván", "targetRange": "D37:P37", "sourceRange": "D25:P36", "skipBlankTarget": true, "tolerance": 0, "rule": "Tổng lũy kế phải bằng tổng các tháng.", "guidance": "Kiểm tra bảng cộng theo tháng ở cuối sheet." }
+  ],
+  "rowRelationChecks": [
+    { "sheet": "VX- Thông tư 34", "startRow": 9, "endRow": 32, "targetColumn": "M", "addColumns": ["H", "I"], "subtractColumns": ["L"], "skipBlankTarget": true, "rule": "Số hiện còn phải bằng số tồn tháng trước + số nhập - số sử dụng.", "guidance": "Kiểm tra các cột H, I, L và M cùng dòng." }
+  ],
+  "relationChecks": [],
+  "outputMapping": [
+    {
+      "type": "matrix", "sheet": "BC trẻ < 1 tuổi", "range": "A10:W14", "indicatorCode": "TRE_DUOI_1_TUOI",
+      "rowCodeColumns": [1], "organizationColumns": [1], "filterByOrganization": true, "valueColumnStart": 2, "valueColumnEnd": 22, "valueType": "integer"
+    },
+    {
+      "type": "matrix", "sheet": "BC trẻ > 1 tuổi", "range": "A11:N15", "indicatorCode": "TRE_TREN_1_TUOI",
+      "rowCodeColumns": [1], "organizationColumns": [1], "filterByOrganization": true, "valueColumnStart": 2, "valueColumnEnd": 13, "valueType": "integer"
+    },
+    {
+      "type": "matrix", "sheet": "BC Uốn ván", "range": "A10:P14", "indicatorCode": "UON_VAN_PNCT",
+      "rowCodeColumns": [1], "organizationColumns": [1], "filterByOrganization": true, "valueColumnStart": 2, "valueColumnEnd": 15, "valueType": "integer"
+    },
+    {
+      "type": "matrix", "sheet": "Danh sách trường hợp sởi, rubel", "range": "A9:S200", "indicatorCode": "CA_SOI_RUBELLA",
+      "rowCodeColumns": [0, 1], "organizationColumns": [3], "filterByOrganization": true, "valueColumnStart": 1, "valueColumnEnd": 18, "valueType": "auto",
+      "valueTypes": { "E": "date", "L": "date", "M": "date", "N": "date" }
+    }
+  ],
+  "notYetMappedForCommuneLevel": [
+    "VXVT-01",
+    "VX- Thông tư 34",
+    "BC BTN trong TCMR",
+    "BC chết sơ sinh",
+    "BC PU thông thường"
+  ]
+}

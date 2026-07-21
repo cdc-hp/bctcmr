@@ -1,0 +1,12 @@
+{
+  "name": "bctcmr-github-pages-gas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:sample": "node tests/validate-sample.mjs"
+  },
+  "devDependencies": {
+    "@e965/xlsx": "0.20.3"
+  }
+}

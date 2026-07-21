@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "templates": [
+    {
+      "templateId": "BCTCMR-TYT-2026",
+      "templateCode": "BCTCMR-TYT-2026",
+      "name": "Bộ báo cáo TCMR dành cho TYT xã/phường năm 2026",
+      "file": "./BCTCMR-TYT-2026.json"
+    }
+  ]
+}
