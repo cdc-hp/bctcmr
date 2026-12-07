@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tcmr
+      POSTGRES_PASSWORD: tcmr
+      POSTGRES_DB: tcmr
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tcmr"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+psycopg://tcmr:tcmr@db:5432/tcmr
+      SECRET_KEY: ${SECRET_KEY:-hay-doi-chuoi-bi-mat-nay-truoc-khi-dung-that-2026}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      STORAGE_MODE: ${STORAGE_MODE:-postgres}
+      RELAY_URL: ${RELAY_URL:-}
+      RELAY_TOKEN: ${RELAY_TOKEN:-}
+      RELAY_PUBLIC_TOKEN: ${RELAY_PUBLIC_TOKEN:-}
+      UPLOAD_DIR: /data/uploads
+    volumes: [uploads:/data]
+    ports: ["8000:8000"]
+volumes:
+  pgdata:
+  uploads:

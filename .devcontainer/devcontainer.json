@@ -1,0 +1,22 @@
+{
+  "name": "TCMR",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "containerEnv": {
+    "STORAGE_MODE": "drive",
+    "SEED_DEMO": "true"
+  },
+  "secrets": {
+    "RELAY_URL": { "description": "Web app URL của Apps Script (drive_relay/README.md)" },
+    "RELAY_TOKEN": { "description": "SERVER_TOKEN đặt trong Script properties" },
+    "RELAY_PUBLIC_TOKEN": { "description": "PUBLIC_TOKEN đặt trong Script properties" },
+    "SECRET_KEY": { "description": "Chuỗi bí mật ký phiên đăng nhập (dài, ngẫu nhiên)" }
+  },
+  "postCreateCommand": "pip install -r backend/requirements-dev.txt && cd frontend && npm ci && npm run build",
+  "postStartCommand": "nohup bash .devcontainer/start.sh > /tmp/tcmr.log 2>&1 &",
+  "forwardPorts": [8000],
+  "portsAttributes": { "8000": { "label": "App TCMR", "onAutoForward": "openBrowser" } },
+  "customizations": { "vscode": { "extensions": ["ms-python.python"] } }
+}
