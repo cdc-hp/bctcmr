@@ -3,6 +3,14 @@
 Trạm Y tế nộp báo cáo theo mẫu, CDC tổng hợp và xuất Excel, đối soát số liệu với file PDF.
 Backend **FastAPI**, lưu trữ **PostgreSQL** hoặc **Google Drive**, giao diện **React + Tailwind** (tiếng Việt).
 
+## Triển khai lấy link xem ngay (Render, miễn phí)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/cdc-hp/bctcmr/tree/tcmr-v2-drive)
+
+Bấm nút, đăng nhập Render bằng GitHub, bấm **Deploy Blueprint**. Sau 5–8 phút có link dạng `https://tcmr-app-xxxx.onrender.com`.
+Gói miễn phí ngủ sau 15 phút không dùng (lần mở sau chờ khoảng 1 phút). Muốn dữ liệu được giữ lại, thêm `RELAY_URL`, `RELAY_TOKEN`,
+`RELAY_PUBLIC_TOKEN` (xem [drive_relay/README.md](drive_relay/README.md)) ở **Environment** của dịch vụ trên Render.
+
 ## Chạy thử ngay trên GitHub (Codespaces)
 
 1. (Nên làm) Dựng kho Google Drive theo [drive_relay/README.md](drive_relay/README.md), rồi vào

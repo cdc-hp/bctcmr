@@ -1,0 +1,19 @@
+# Triển khai một chạm lên Render: https://render.com/deploy?repo=https://github.com/cdc-hp/bctcmr/tree/tcmr-v2-drive
+services:
+  - type: web
+    name: tcmr-app
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: STORAGE_MODE
+        value: drive
+      - key: SEED_DEMO
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      # Thêm RELAY_URL, RELAY_TOKEN, RELAY_PUBLIC_TOKEN trong Dashboard > Environment
+      # để dữ liệu lưu lên Google Drive. Chưa thêm thì dữ liệu mẫu tạo lại mỗi lần máy chủ khởi động.
